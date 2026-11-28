@@ -28,7 +28,7 @@ const observer = new IntersectionObserver(
 
 revealItems.forEach((item) => observer.observe(item));
 
-// Contact Form Email Submission
+// Contact Form Email Submission (AJAX with standard POST fallback)
 const contactForm = document.getElementById("contactForm");
 const formFeedback = document.getElementById("formFeedback");
 
@@ -46,30 +46,35 @@ contactForm.addEventListener("submit", async (e) => {
 
   formFeedback.textContent = "Sending message...";
 
+  const payload = new URLSearchParams({
+    name,
+    email,
+    message,
+    _subject: "New Portfolio Contact Message",
+    _captcha: "false",
+  });
+
   try {
     const response = await fetch("https://formsubmit.co/ajax/zuwaria43e9@gmail.com", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
         Accept: "application/json",
       },
-      body: JSON.stringify({
-        name,
-        email,
-        message,
-        _subject: "New Portfolio Contact Message",
-      }),
+      body: payload.toString(),
     });
 
     const data = await response.json();
 
     if (response.ok && (data.success === "true" || data.success === true)) {
-      formFeedback.textContent = "Message sent! Check zuwaria43e9@gmail.com to confirm if this is your first submission.";
+      formFeedback.textContent =
+        "Message sent! Check zuwaria43e9@gmail.com (including Spam) to activate if this is your first test.";
       contactForm.reset();
     } else {
-      formFeedback.textContent = data.message || "Could not send message. Please try again.";
+      contactForm.submit();
     }
   } catch (error) {
-    formFeedback.textContent = "Could not connect to mail service. Please check your internet or ad-blocker and try again.";
+    // Fallback to standard form POST if fetch/CORS is blocked
+    contactForm.submit();
   }
 });
