@@ -47,7 +47,7 @@ contactForm.addEventListener("submit", async (e) => {
   formFeedback.textContent = "Sending message...";
 
   try {
-    const response = await fetch(contactForm.action, {
+    const response = await fetch("https://formsubmit.co/ajax/zuwaria43e9@gmail.com", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -63,13 +63,13 @@ contactForm.addEventListener("submit", async (e) => {
 
     const data = await response.json();
 
-    if (response.ok && data.success) {
-      formFeedback.textContent = "Message sent to your email.";
+    if (response.ok && (data.success === "true" || data.success === true)) {
+      formFeedback.textContent = "Message sent! Check zuwaria43e9@gmail.com to confirm if this is your first submission.";
       contactForm.reset();
     } else {
-      formFeedback.textContent = "Could not send message. Please try again.";
+      formFeedback.textContent = data.message || "Could not send message. Please try again.";
     }
   } catch (error) {
-    formFeedback.textContent = "Network error. Please try again later.";
+    formFeedback.textContent = "Could not connect to mail service. Please check your internet or ad-blocker and try again.";
   }
 });
